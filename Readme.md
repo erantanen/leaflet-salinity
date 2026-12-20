@@ -58,3 +58,36 @@ example of .gpx
         <ele>-3910</ele>
       </trkpt>
 ```
+
+## Run the Leaflet preview
+
+The preview server is an OS-agnostic Python module; no platform-specific
+executable is required. From the project root:
+
+```shell
+npm ci
+python -m pip install -e .
+python -m uvicorn leaflet_salinity.webapp:app --app-dir src --reload
+```
+
+Open <http://127.0.0.1:8000/> to view
+`leaflet-elevation_hoverable-tracks_v2.html`. Version 2 adds a track-linked
+water-property section with year/month filters, discrete depth bands, and a
+toggle between salinity and temperature. Temperature uses a dark-to-light blue
+gradient; salinity uses a blue-to-red gradient. The original page remains
+available at `/leaflet-elevation_hoverable-tracks.html`, and
+version 1 remains available at `/leaflet-elevation_hoverable-tracks_v1.html`.
+`/healthz` checks that the server is running.
+
+The versioned HTML loads pinned browser libraries from `node_modules`, served
+locally by Uvicorn. OpenStreetMap is the default basemap; external map tiles
+require an internet connection. Hover over a GPX track or select it directly to
+load nearby bottle observations from `input/data_everything.csv`. The section
+reports averages by 0.5-degree longitude bins and depth band; empty cells remain
+blank (no interpolation). Samples are selected within 0.25 degrees of the
+track latitude, so the stations are nearby observations, not measurements
+exactly on the track. The preview serves the existing `track_40.gpx` through
+`track_47.gpx` files from the project root.
+
+The Leaflet elevation package is GPL-3.0; see
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for dependency licenses.

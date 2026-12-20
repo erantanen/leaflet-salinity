@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Leaflet Salinity - Hoverable Elevation Tracks</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/dist/leaflet-elevation.min.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/libs/leaflet-distance-marker.css">
+	<style>
+		html,
+		body,
+		#map {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+
+		#map {
+			position: absolute;
+			inset: 0;
+		}
+
+		#elevation-div {
+			position: absolute;
+			right: 1rem;
+			bottom: 1rem;
+			left: 1rem;
+			z-index: 1000;
+			pointer-events: none;
+		}
+
+		.chart-placeholder {
+			min-height: 20px;
+			text-align: center;
+			font-family: Arial, Helvetica, sans-serif;
+			font-style: italic;
+			opacity: 0.75;
+		}
+
+		.leaflet-tooltip {
+			font-weight: 700;
+		}
+	</style>
+	<script src="/vendor/leaflet/leaflet.js"></script>
+	<script src="/vendor/leaflet-i18n/Leaflet.i18n.js"></script>
+	<script src="/vendor/togeojson/togeojson.umd.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-distance-marker.js"></script>
+	<script src="/vendor/leaflet-elevation/dist/leaflet-elevation.min.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-gpxgroup.js"></script>
+</head>
+
+<body>
+	<div id="map" class="leaflet-map"></div>
+	<div id="elevation-div" class="leaflet-control elevation">
+		<p class="chart-placeholder">Move the pointer over a track to view its profile.</p>
+	</div>
+
+	<script>
+		const tracks = [
+			"/tracks/track_40.gpx",
+			"/tracks/track_41.gpx",
+			"/tracks/track_42.gpx",
+			"/tracks/track_43.gpx",
+			"/tracks/track_44.gpx",
+			"/tracks/track_45.gpx",
+			"/tracks/track_46.gpx",
+			"/tracks/track_47.gpx",
+		];
+
+		const points = [
+			{ latlng: [39.4450, -123.7996], name: "Fort Bragg" },
+			{ latlng: [47.0347, -122.9035], name: "Olympia" },
+			{ latlng: [48.3409, -124.6321], name: "Neah Bay" },
+			{ latlng: [46.1825, -123.8193], name: "Astoria" },
+			{ latlng: [43.3628, -124.2236], name: "Coos Bay" },
+			{ latlng: [41.7685, -124.2284], name: "Crescent City" },
+			{ latlng: [40.5603, -122.4190], name: "Ridgeview" },
+		];
+
+		const map = L.map("map", {
+			center: [44.636, -124.0959],
+			zoom: 5,
+			zoomControl: false,
+			preferCanvas: true,
+		});
+
+		const elevationOptions = {
+			theme: "yellow-theme",
+			detached: true,
+			elevationDiv: "#elevation-div",
+			followMarker: true,
+			zFollow: 15,
+			legend: false,
+		};
+
+		const routes = L.gpxGroup(tracks, {
+			points: points,
+			points_options: {
+				icon: {
+					iconUrl: "/vendor/leaflet-elevation/images/elevation-poi.png",
+					iconSize: [12, 12],
+				},
+			},
+			elevation: true,
+			elevation_options: elevationOptions,
+			legend: true,
+			distanceMarkers: true,
+			position: "topleft",
+		});
+
+		map.on("eledata_added eledata_clear", ({ type }) => {
+			const placeholder = document.querySelector(".chart-placeholder");
+			if (placeholder) {
+				placeholder.style.display = type === "eledata_added" ? "none" : "";
+			}
+		});
+
+		routes.addTo(map);
+		map.attributionControl.addAttribution(
+			'Map data: &copy; <a href="https://github.com/adoroszlai">Attila Doroszlai</a> (<a href="https://github.com/adoroszlai/joebed/blob/gh-pages/LICENSE.md">MIT License</a>)'
+		);
+
+		const baseMaps = {
+			"GEBCO 2019": L.tileLayer.wms(
+				"https://www.gebco.net/data_and_products/gebco_web_services/2019/mapserv?",
+				{
+					layers: "GEBCO_2019_Grid",
+					attribution: "GEBCO Compilation Group (2020)",
+				}
+			),
+			OpenStreetMap: L.tileLayer(
+				"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+				{
+					attribution:
+						'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+				}
+			),
+		};
+
+		L.control.layers(baseMaps, null, { position: "topleft" }).addTo(map);
+		baseMaps.OpenStreetMap.addTo(map);
+		L.control.zoom({ position: "bottomright" }).addTo(map);
+	</script>
+</body>
+
+</html>

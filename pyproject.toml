@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leaflet-salinity"
+version = "0.1.0"
+description = "Local preview server for the Leaflet salinity project"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pandas>=2,<4",
+    "uvicorn>=0.34,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["leaflet_salinity*"]

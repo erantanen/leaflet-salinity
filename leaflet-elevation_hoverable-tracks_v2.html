@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Leaflet Salinity - Hoverable Elevation Tracks</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/dist/leaflet-elevation.min.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/libs/leaflet-distance-marker.css">
+	<style>
+		html,
+		body,
+		#map {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+
+		#map {
+			position: absolute;
+			inset: 0;
+		}
+
+		#controls,
+		#chart-row {
+			position: absolute;
+			z-index: 1000;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+
+		#controls {
+			top: 0.75rem;
+			left: 3.5rem;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: end;
+			gap: 0.6rem;
+			padding: 0.65rem;
+			border-radius: 0.35rem;
+			background: rgba(255, 255, 255, 0.96);
+			box-shadow: 0 1px 5px #0005;
+		}
+
+		#controls label {
+			display: grid;
+			gap: 0.2rem;
+			font-size: 0.75rem;
+			font-weight: 700;
+		}
+
+		#controls select {
+			min-width: 6rem;
+			padding: 0.3rem;
+		}
+
+		#controls-help {
+			flex-basis: 100%;
+			margin: 0;
+			font-size: 0.75rem;
+		}
+
+		#chart-row {
+			right: 0.75rem;
+			bottom: 0.75rem;
+			left: 0.75rem;
+			display: grid;
+			grid-template-columns: minmax(220px, 30%) minmax(0, 1fr);
+			gap: 0.6rem;
+			height: 310px;
+			pointer-events: none;
+		}
+
+		#elevation-div,
+		#salinity-panel {
+			min-width: 0;
+			box-sizing: border-box;
+			overflow: hidden;
+			border-radius: 0.35rem;
+			background: rgba(255, 255, 255, 0.96);
+			box-shadow: 0 1px 5px #0005;
+		}
+
+		#elevation-div {
+			align-self: end;
+			height: 100%;
+			padding: 0.35rem;
+			pointer-events: none;
+		}
+
+		#salinity-panel {
+			padding: 0.55rem 0.7rem 0.4rem;
+		}
+
+		#salinity-panel h2 {
+			margin: 0;
+			font-size: 0.95rem;
+		}
+
+		#section-summary,
+		#section-status,
+		#salinity-legend {
+			margin: 0.25rem 0;
+			font-size: 0.75rem;
+		}
+
+		#section-status {
+			min-height: 1rem;
+		}
+
+		#section-chart {
+			display: block;
+			width: 100%;
+			height: 220px;
+		}
+
+		#section-chart text {
+			font-family: Arial, Helvetica, sans-serif;
+			font-size: 11px;
+			fill: #263238;
+		}
+
+		.chart-placeholder {
+			min-height: 20px;
+			text-align: center;
+			font-family: Arial, Helvetica, sans-serif;
+			font-style: italic;
+			opacity: 0.75;
+		}
+
+		.leaflet-tooltip {
+			font-weight: 700;
+		}
+
+		@media (max-width: 760px) {
+			#chart-row {
+				grid-template-columns: minmax(0, 1fr);
+				grid-template-rows: 110px minmax(0, 1fr);
+				height: min(410px, 48vh);
+			}
+
+			#section-chart {
+				height: calc(100% - 65px);
+				min-height: 150px;
+			}
+
+			#controls {
+				left: 0.6rem;
+			}
+		}
+	</style>
+	<script src="/vendor/leaflet/leaflet.js"></script>
+	<script src="/vendor/leaflet-i18n/Leaflet.i18n.js"></script>
+	<script src="/vendor/togeojson/togeojson.umd.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-distance-marker.js"></script>
+	<script src="/vendor/leaflet-elevation/dist/leaflet-elevation.min.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-gpxgroup.js"></script>
+</head>
+
+<body>
+	<div id="map" class="leaflet-map"></div>
+	<div id="controls" aria-label="Water property section filters">
+		<label for="track-select">Track
+			<select id="track-select">
+				<option value="40">40° N</option>
+				<option value="41">41° N</option>
+				<option value="42">42° N</option>
+				<option value="43">43° N</option>
+				<option value="44">44° N</option>
+				<option value="45">45° N</option>
+				<option value="46">46° N</option>
+				<option value="47">47° N</option>
+			</select>
+		</label>
+		<label for="year-select">Year
+			<select id="year-select" disabled>
+				<option>Loading…</option>
+			</select>
+		</label>
+		<label for="month-select">Month
+			<select id="month-select" disabled>
+				<option value="">All months</option>
+			</select>
+		</label>
+		<label for="metric-select">Color by
+			<select id="metric-select">
+				<option value="salinity">Salinity</option>
+				<option value="temperature">Water temperature</option>
+			</select>
+		</label>
+		<p id="controls-help">Hover over a track to switch the section. Bands show measured depth ranges only; blank cells are not interpolated.</p>
+	</div>
+	<div id="chart-row">
+		<div id="elevation-div" class="leaflet-control elevation">
+			<p class="chart-placeholder">Move the pointer over a track to view its profile.</p>
+		</div>
+		<section id="salinity-panel" aria-live="polite">
+			<h2>Water properties by depth band</h2>
+			<p id="section-summary">Select or hover a track to load observations.</p>
+			<p id="section-status" role="status"></p>
+			<div id="measurement-legend"></div>
+			<svg id="section-chart" viewBox="0 0 960 220" role="img" aria-label="Water property section with depth bands and seabed boundary"></svg>
+		</section>
+	</div>
+
+	<script>
+		const tracks = [
+			"/tracks/track_40.gpx",
+			"/tracks/track_41.gpx",
+			"/tracks/track_42.gpx",
+			"/tracks/track_43.gpx",
+			"/tracks/track_44.gpx",
+			"/tracks/track_45.gpx",
+			"/tracks/track_46.gpx",
+			"/tracks/track_47.gpx",
+		];
+
+		const points = [
+			{ latlng: [39.4450, -123.7996], name: "Fort Bragg" },
+			{ latlng: [47.0347, -122.9035], name: "Olympia" },
+			{ latlng: [48.3409, -124.6321], name: "Neah Bay" },
+			{ latlng: [46.1825, -123.8193], name: "Astoria" },
+			{ latlng: [43.3628, -124.2236], name: "Coos Bay" },
+			{ latlng: [41.7685, -124.2284], name: "Crescent City" },
+			{ latlng: [40.5603, -122.4190], name: "Ridgeview" },
+		];
+		const bandLabels = ["0-50 m", "50-100 m", "100-200 m", "200-500 m", "500-1000 m", ">1000 m"];
+		const trackSelect = document.querySelector("#track-select");
+		const yearSelect = document.querySelector("#year-select");
+		const monthSelect = document.querySelector("#month-select");
+		const metricSelect = document.querySelector("#metric-select");
+		const summary = document.querySelector("#section-summary");
+		const status = document.querySelector("#section-status");
+		const legend = document.querySelector("#measurement-legend");
+		const chart = document.querySelector("#section-chart");
+		let requestNumber = 0;
+		let currentData = null;
+
+		const map = L.map("map", {
+			center: [44.636, -124.0959],
+			zoom: 5,
+			zoomControl: false,
+			preferCanvas: true,
+		});
+
+		const elevationOptions = {
+			theme: "yellow-theme",
+			detached: true,
+			elevationDiv: "#elevation-div",
+			followMarker: true,
+			zFollow: 15,
+			legend: false,
+		};
+
+		const routes = L.gpxGroup(tracks, {
+			points: points,
+			points_options: {
+				icon: {
+					iconUrl: "/vendor/leaflet-elevation/images/elevation-poi.png",
+					iconSize: [12, 12],
+				},
+			},
+			elevation: true,
+			elevation_options: elevationOptions,
+			legend: true,
+			distanceMarkers: true,
+			position: "topleft",
+		});
+
+		map.on("eledata_added eledata_clear", ({ type }) => {
+			const placeholder = document.querySelector(".chart-placeholder");
+			if (placeholder) {
+				placeholder.style.display = type === "eledata_added" ? "none" : "";
+			}
+		});
+
+		function colorFor(value, minimum, maximum, metric) {
+			const fraction = maximum === minimum ? 0.5 : (value - minimum) / (maximum - minimum);
+			if (metric === "temperature") {
+				return `hsl(211 85% ${28 + Math.max(0, Math.min(1, fraction)) * 52}%)`;
+			}
+			return `hsl(${210 - Math.max(0, Math.min(1, fraction)) * 205} 75% 48%)`;
+		}
+
+		function renderSection(data, metric) {
+			const left = 64;
+			const right = 948;
+			const top = 12;
+			const bottom = 184;
+			const width = right - left;
+			const height = bottom - top;
+			const maxDepth = Math.max(1100, data.max_sample_depth_m, ...data.columns.map((column) => column.bottom_depth_m));
+			const depthLimit = Math.ceil(maxDepth / 100) * 100;
+			const bandBoundaries = [0, 50, 100, 200, 500, 1000, depthLimit];
+			const rowHeight = height / bandLabels.length;
+			const depthY = (depth) => {
+				const boundedDepth = Math.max(0, Math.min(depth, depthLimit));
+				for (let index = 0; index < bandBoundaries.length - 1; index++) {
+					const startDepth = bandBoundaries[index];
+					const endDepth = bandBoundaries[index + 1];
+					if (boundedDepth <= endDepth || index === bandBoundaries.length - 2) {
+						return top + (index + (boundedDepth - startDepth) / (endDepth - startDepth)) * rowHeight;
+					}
+				}
+				return bottom;
+			};
+			const columnX = (index) => left + index / data.columns.length * width;
+			const columnWidth = width / data.columns.length;
+			const temperatureMode = metric === "temperature";
+			const valueKey = temperatureMode ? "mean_temperature" : "mean_salinity";
+			const sampleCountKey = temperatureMode ? "temperature_sample_count" : "sample_count";
+			const stationCountKey = temperatureMode ? "temperature_station_count" : "station_count";
+			const [minimum, maximum] = temperatureMode ? data.temperature_range : data.salinity_range;
+			const unit = temperatureMode ? "°C" : "PSU";
+			const seabedPoints = data.columns.map((column, index) =>
+				`${columnX(index) + columnWidth / 2},${depthY(column.bottom_depth_m)}`
+			);
+			const clippingPolygon = [
+				`${left},${top}`,
+				`${right},${top}`,
+				...seabedPoints.slice().reverse(),
+			].join(" ");
+			const cells = data.cells.map((cell) => {
+				const value = cell[valueKey];
+				if (value === null) return "";
+				const bandIndex = bandLabels.findIndex((label) => label === `${cell.depth_band} m`);
+				const x = columnX(cell.longitude_bin);
+				const y = top + bandIndex * rowHeight;
+				const color = colorFor(value, minimum, maximum, metric);
+				const sampleCount = cell[sampleCountKey];
+				const stationCount = cell[stationCountKey];
+				const stationLabel = stationCount === 1 ? "station" : "stations";
+				return `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${columnWidth.toFixed(2)}" height="${rowHeight.toFixed(2)}" fill="${color}" stroke="#fff" stroke-width="0.7"><title>${cell.depth_band} m; ${value} ${unit}; ${sampleCount} samples at ${stationCount} ${stationLabel}</title></rect>`;
+			}).join("");
+			const seabedLine = seabedPoints.map((point, index) => `${index ? "L" : "M"}${point}`).join(" ");
+			const bandGuides = bandLabels.map((label, index) => {
+				const y = top + index * rowHeight;
+				return `<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="#52616b" stroke-opacity="0.35"/><text x="${left - 8}" y="${y + rowHeight / 2 + 4}" text-anchor="end">${label}</text>`;
+			}).join("");
+			const distanceTicks = [0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+				const x = left + fraction * width;
+				const distance = data.columns[data.columns.length - 1].distance_km * fraction;
+				return `<text x="${x}" y="207" text-anchor="middle">${Math.round(distance)} km</text>`;
+			}).join("");
+			chart.innerHTML = `<defs><clipPath id="seabed-clip"><polygon points="${clippingPolygon}"/></clipPath></defs>${bandGuides}<line x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" stroke="#52616b" stroke-opacity="0.35"/><g clip-path="url(#seabed-clip)">${cells}</g><path d="${seabedLine}" fill="none" stroke="#172b3a" stroke-width="2.5"/><text x="12" y="10">Depth bands</text><text x="${(left + right) / 2}" y="207" text-anchor="middle">Distance along track</text>${distanceTicks}`;
+		}
+
+		function updateMeasurementView(data) {
+			const temperatureMode = metricSelect.value === "temperature";
+			const range = temperatureMode ? data.temperature_range : data.salinity_range;
+			const measurementName = temperatureMode ? "water temperature" : "salinity";
+			const observationCount = temperatureMode ? data.temperature_observation_count : data.salinity_observation_count;
+			const stationCount = temperatureMode ? data.temperature_station_count : data.station_count;
+			const stationLabel = stationCount === 1 ? "station" : "stations";
+			const dateLabel = `${data.year}${data.month === null ? " (all available months)" : `-${String(data.month).padStart(2, "0")}`}`;
+			summary.textContent = `Track ${data.track_latitude}° N · ${dateLabel} · ${observationCount.toLocaleString()} ${measurementName} samples from ${stationCount} ${stationLabel} · stations within ±${data.latitude_tolerance_degrees}° latitude`;
+			if (!range) {
+				legend.textContent = `No ${measurementName} measurements are available for this track and date selection.`;
+				status.textContent = "The section is left blank rather than filling missing measurements.";
+				chart.replaceChildren();
+				return;
+			}
+			legend.textContent = temperatureMode
+				? `Mean water temperature: ${range[0]} °C (dark blue) → ${range[1]} °C (light blue).`
+				: `Mean salinity: ${range[0]} → ${range[1]} PSU (blue to red).`;
+			status.textContent = `Cell values are means; tooltips show sample and station counts. Seabed line is the GPX profile.`;
+			chart.setAttribute("aria-label", `${measurementName} section with depth bands and seabed boundary`);
+			renderSection(data, metricSelect.value);
+		}
+
+		async function loadSection(trackLatitude, year, month) {
+			const currentRequest = ++requestNumber;
+			status.textContent = "Loading water observations…";
+			const params = new URLSearchParams({ track_latitude: String(trackLatitude) });
+			if (year !== null) params.set("year", String(year));
+			if (month !== null) params.set("month", String(month));
+			try {
+				const response = await fetch(`/api/salinity/section?${params}`);
+				const data = await response.json();
+				if (currentRequest !== requestNumber) return;
+				if (!response.ok) throw new Error(data.detail || `Request failed (${response.status})`);
+				for (const select of [yearSelect, monthSelect]) select.replaceChildren();
+				data.available_years.forEach((value) => yearSelect.add(new Option(String(value), String(value))));
+				yearSelect.value = String(data.year);
+				monthSelect.add(new Option("All months", ""));
+				data.available_months.forEach((value) => {
+					monthSelect.add(new Option(new Date(2000, value - 1).toLocaleString("en", { month: "long" }), String(value)));
+				});
+				monthSelect.value = data.month === null ? "" : String(data.month);
+				yearSelect.disabled = false;
+				monthSelect.disabled = false;
+				currentData = data;
+				updateMeasurementView(data);
+			} catch (error) {
+				if (currentRequest !== requestNumber) return;
+				currentData = null;
+				summary.textContent = `Track ${trackLatitude}° N`;
+				status.textContent = error.message;
+				legend.textContent = "";
+				chart.replaceChildren();
+			}
+		}
+
+		trackSelect.addEventListener("change", () => loadSection(Number(trackSelect.value), null, null));
+		yearSelect.addEventListener("change", () => loadSection(Number(trackSelect.value), Number(yearSelect.value), null));
+		monthSelect.addEventListener("change", () => loadSection(
+			Number(trackSelect.value),
+			Number(yearSelect.value),
+			monthSelect.value ? Number(monthSelect.value) : null,
+		));
+		metricSelect.addEventListener("change", () => {
+			if (currentData) updateMeasurementView(currentData);
+		});
+
+		routes.on("route_mouseover", ({ route, polyline }) => {
+			const namedTrack = /track_(4[0-7])/i.exec(route.options.name || "");
+			const pointsOnLine = polyline.getLatLngs();
+			const firstPoint = Array.isArray(pointsOnLine[0]) ? pointsOnLine[0][0] : pointsOnLine[0];
+			const latitude = namedTrack ? Number(namedTrack[1]) : firstPoint ? Math.round(firstPoint.lat) : NaN;
+			if (latitude >= 40 && latitude <= 47 && trackSelect.value !== String(latitude)) {
+				trackSelect.value = String(latitude);
+				loadSection(latitude, null, null);
+			}
+		});
+
+		routes.addTo(map);
+		map.attributionControl.addAttribution(
+			'Map data: &copy; <a href="https://github.com/adoroszlai">Attila Doroszlai</a> (<a href="https://github.com/adoroszlai/joebed/blob/gh-pages/LICENSE.md">MIT License</a>)'
+		);
+
+		const baseMaps = {
+			"GEBCO 2019": L.tileLayer.wms(
+				"https://www.gebco.net/data_and_products/gebco_web_services/2019/mapserv?",
+				{
+					layers: "GEBCO_2019_Grid",
+					attribution: "GEBCO Compilation Group (2020)",
+				}
+			),
+			OpenStreetMap: L.tileLayer(
+				"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+				{
+					attribution:
+						'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+				}
+			),
+		};
+
+		L.control.layers(baseMaps, null, { position: "topleft" }).addTo(map);
+		baseMaps.OpenStreetMap.addTo(map);
+		L.control.zoom({ position: "bottomright" }).addTo(map);
+		loadSection(40, null, null);
+	</script>
+</body>
+
+</html>
