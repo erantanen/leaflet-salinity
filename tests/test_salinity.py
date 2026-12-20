@@ -40,6 +40,14 @@ class SalinitySectionTests(unittest.TestCase):
         self.assertEqual(result["observation_count"], 4)
         self.assertEqual(result["available_years"], [1987, 1988])
         self.assertEqual(result["available_months"], [5, 6])
+        self.assertEqual(
+            result["available_periods"],
+            [
+                {"year": 1987, "month": 5},
+                {"year": 1987, "month": 6},
+                {"year": 1988, "month": 5},
+            ],
+        )
         self.assertEqual(result["salinity_observation_count"], 3)
         self.assertEqual(result["max_sample_depth_m"], 50.0)
         cells = {

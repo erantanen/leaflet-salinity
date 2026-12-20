@@ -51,6 +51,16 @@
 			padding: 0.3rem;
 		}
 
+		#controls input[type="range"] {
+			width: clamp(9rem, 27vw, 20rem);
+		}
+
+		#time-label {
+			min-height: 1em;
+			font-size: 0.75rem;
+			font-weight: 400;
+		}
+
 		#section-summary,
 		#section-status,
 		#measurement-legend,
@@ -95,6 +105,10 @@
 				max-width: calc(100vw - 2rem);
 			}
 
+			#controls input[type="range"] {
+				width: min(14rem, 42vw);
+			}
+
 			#elevation-div {
 				right: 0.5rem;
 				bottom: 0.5rem;
@@ -129,15 +143,9 @@
 				<option value="47">47° N</option>
 			</select>
 		</label>
-		<label for="year-select">Year
-			<select id="year-select" disabled>
-				<option>Loading…</option>
-			</select>
-		</label>
-		<label for="month-select">Month
-			<select id="month-select" disabled>
-				<option value="">All months</option>
-			</select>
+		<label for="time-slider">Observation month
+			<input id="time-slider" type="range" min="0" max="0" value="0" step="1" disabled>
+			<output id="time-label" for="time-slider">Loading dates…</output>
 		</label>
 		<label for="metric-select">Color by
 			<select id="metric-select">
@@ -148,7 +156,7 @@
 		<p id="section-summary" aria-live="polite">Loading observations…</p>
 		<p id="section-status" role="status"></p>
 		<p id="measurement-legend"></p>
-		<p id="controls-help">Water bands use the primary elevation chart axes and are clipped at its GPX profile. Blank cells are not interpolated.</p>
+		<p id="controls-help">Move the slider through available months to compare water conditions. Blank cells are not interpolated.</p>
 	</div>
 	<script src="/static/salinity-preview-v5.js"></script>
 </body>

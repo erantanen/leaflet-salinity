@@ -77,9 +77,10 @@ distance and elevation axes and clipping the bands at the displayed GPX
 profile. The project-owned extension lives in
 `static/leaflet-elevation-water-overlay.js`; the versioned page keeps the
 Leaflet Elevation package unmodified. The extension targets the pinned
-Leaflet Elevation 3.0.2 chart structure. Use the year/month filters and
-salinity/temperature toggle; temperature uses a dark-to-light blue gradient,
-while salinity uses blue-to-red. Version 4 remains available at
+Leaflet Elevation 3.0.2 chart structure. Use the monthly timeline and
+salinity/temperature toggle to compare dates with available observations.
+Temperature uses a dark-to-light blue gradient, while salinity uses blue-to-red.
+Version 4 remains available at
 `/leaflet-elevation_hoverable-tracks_v4.html`, version 3 at
 `/leaflet-elevation_hoverable-tracks_v3.html`, version 2 at
 `/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at

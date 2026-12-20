@@ -120,6 +120,16 @@ def build_salinity_section(
     nearby["year"] = nearby["date"].str.slice(0, 4)
     nearby["month"] = nearby["date"].str.slice(5, 7)
     available_years = sorted(int(value) for value in nearby["year"].dropna().unique())
+    available_periods = [
+        {"year": int(year_value), "month": int(month_value)}
+        for year_value, month_value in (
+            nearby[["year", "month"]]
+            .dropna()
+            .drop_duplicates()
+            .sort_values(["year", "month"])
+            .itertuples(index=False, name=None)
+        )
+    ]
     selected_year = year if year is not None else available_years[-1]
     year_rows = nearby.loc[nearby["year"] == str(selected_year)].copy()
     if year_rows.empty:
@@ -220,6 +230,7 @@ def build_salinity_section(
         "month": month,
         "available_years": available_years,
         "available_months": available_months,
+        "available_periods": available_periods,
         "observation_count": int(len(selected)),
         "salinity_observation_count": int(salinity_rows.sum()),
         "station_count": int(
