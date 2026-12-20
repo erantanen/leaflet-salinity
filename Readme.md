@@ -86,7 +86,8 @@ Version 4 remains available at
 `/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at
 `/leaflet-elevation_hoverable-tracks_v1.html`, and the original page at
 `/leaflet-elevation_hoverable-tracks.html`. `/healthz` checks that the server
-is running.
+is running. See [plan/roadmap.md](./plan/roadmap.md) for the future-state
+profile goals, data-source comparison, and phased implementation plan.
 
 The versioned HTML loads pinned browser libraries from `node_modules`, served
 locally by Uvicorn. OpenStreetMap is the default basemap; external map tiles
