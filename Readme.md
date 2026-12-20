@@ -71,11 +71,13 @@ python -m uvicorn leaflet_salinity.webapp:app --app-dir src --reload
 ```
 
 Open <http://127.0.0.1:8000/> to view
-`leaflet-elevation_hoverable-tracks_v3.html`. Version 3 combines the water
-property bands and GEBCO-derived seafloor profile in one distance/depth graph.
-Use the year/month filters and salinity/temperature toggle; temperature uses a
-dark-to-light blue gradient, while salinity uses blue-to-red. Version 2 remains
-available at `/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at
+`leaflet-elevation_hoverable-tracks_v4.html`. Version 4 combines the water
+property bands and a highlighted GEBCO-derived seafloor profile in one
+distance/depth graph. Use the year/month filters and salinity/temperature
+toggle; temperature uses a dark-to-light blue gradient, while salinity uses
+blue-to-red. Version 3 remains available at
+`/leaflet-elevation_hoverable-tracks_v3.html`, version 2 at
+`/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at
 `/leaflet-elevation_hoverable-tracks_v1.html`, and the original page at
 `/leaflet-elevation_hoverable-tracks.html`. `/healthz` checks that the server
 is running.

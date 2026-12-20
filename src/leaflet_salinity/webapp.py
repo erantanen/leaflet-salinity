@@ -8,8 +8,9 @@ from leaflet_salinity.salinity import NoSectionObservations, get_salinity_sectio
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v3.html"
-PREVIOUS_PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v2.html"
+PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v4.html"
+PREVIOUS_PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v3.html"
+VERSION_2_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v2.html"
 VERSION_1_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v1.html"
 ORIGINAL_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks.html"
 
@@ -39,14 +40,19 @@ def index() -> FileResponse:
     return _html_response(PREVIEW_HTML)
 
 
+@app.get("/leaflet-elevation_hoverable-tracks_v4.html", include_in_schema=False)
+def preview_v4() -> FileResponse:
+    return _html_response(PREVIEW_HTML)
+
+
 @app.get("/leaflet-elevation_hoverable-tracks_v3.html", include_in_schema=False)
 def preview_v3() -> FileResponse:
-    return _html_response(PREVIEW_HTML)
+    return _html_response(PREVIOUS_PREVIEW_HTML)
 
 
 @app.get("/leaflet-elevation_hoverable-tracks_v2.html", include_in_schema=False)
 def preview_v2() -> FileResponse:
-    return _html_response(PREVIOUS_PREVIEW_HTML)
+    return _html_response(VERSION_2_HTML)
 
 
 @app.get("/leaflet-elevation_hoverable-tracks_v1.html", include_in_schema=False)
