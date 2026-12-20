@@ -1,4 +1,8 @@
-# Ocean Profile Expansion Roadmap
+# Ocean Profile Data Investigation — Gated Plan
+
+This plan gates the **data investigation** before any large download or new
+data integration. The existing v5 profile remains the baseline while sources
+are evaluated.
 
 ## Goal
 
@@ -42,16 +46,57 @@ cannot fill the chart's depth axis. A true temperature/salinity section needs
 vertical observations (Argo/WOD) or a separate gridded 3D product. Do not infer
 subsurface values from SST.
 
-## Roadmap and completion criteria
+## Investigation gates
 
-| Phase | Status | Work | Exit criteria |
+Each gate ends with a recorded **GO**, **NO-GO**, or **ADAPT** decision. Do not
+start the next investigation step until its entry conditions are met and its
+exit evidence is reviewed. A failed gate should narrow the question or change
+the candidate source, not be papered over with unmarked interpolation or
+fabricated coverage.
+
+| Gate | Status | Investigation | Exit evidence |
 | --- | --- | --- | --- |
-| 1. Define the first product | **Next** | Confirm region/tracks, historical versus recent date range, monthly versus daily interaction, and whether v1 is surface SST only or includes subsurface temperature/salinity. | Agreed scope and a short list of variables and time cadence. |
-| 2. Measure data coverage | Planned | Retrieve a small Oregon subset from OISST, Argo, and WOD. Count valid dates, grid cells/casts, depths, and QC states near tracks 40–47; inspect coastal gaps and overlap with the existing observations. | A coverage table and source recommendation based on real samples, not assumptions. |
-| 3. Build the surface-temperature slice | Planned | Read OISST's numeric NetCDF grid (not NOAA's GIFs), sample it along the GPX route, retain the source date/error metadata, and aggregate to monthly periods for the first UI. | A selectable monthly SST layer at the surface with correct units, source/date labels, and tests against source-grid values. |
-| 4. Add observed subsurface profiles | Planned | Normalize the chosen Argo/WOD subset to a shared profile schema; retain depth, source/cast ID, time, variable, units, QC flags, and location. Show measurements at their actual positions. | Profile points/bands appear only where observations exist; empty regions remain visibly empty. |
-| 5. Add contours and comparisons | Planned | Add temperature contour lines only where a gridded 2D distance/depth field is available. If interpolation is selected, make its method, mask, and status explicit and visually distinct from observations. | Contours align with distance/depth axes and are validated against the sampled grid; observed and modeled layers cannot be confused. |
-| 6. Validate and release | Planned | Test dates, units, quality filtering, missing data, axis alignment, and track changes; document data citations, limitations, refresh process, and local caching. | Reproducible data build, focused tests, documented provenance, and a versioned preview on the feature branch. |
+| G0 — Set the investigation charter | **Open — next** | Agree on the question: surface SST, subsurface temperature/salinity, or both; target tracks/region; historical overlap and recent date window; monthly versus daily comparison; and what counts as adequate coverage. | A bounded study area/date window and measurable coverage criteria, decided before inspecting coverage results. |
+| G1 — Desk-review candidate sources | **In progress — source facts collected** | Compare official product documentation for variables, surface/depth coverage, spatial/temporal resolution, QC/error fields, formats, access, citation, and update cadence. Candidates: OISST for surface; Argo/WOD for measured profiles. | A source-compatibility matrix that identifies what each source can and cannot answer. |
+| G2 — Run a bounded coverage check | Blocked by G0 | Query or download only a small Oregon subset. Count OISST ocean cells/dates along tracks 40–47; count Argo/WOD casts by track distance, date, depth, and QC. Check the 1981–1987 overlap with existing data and a recent period. | Coverage counts and maps/profiles compared against G0 criteria, including gaps and uncertainty; no full archive download. |
+| G3 — Verify data quality and fit | Not started | Inspect sample files for coordinates, time conventions, units, depth sign, duplicate records, quality flags, uncertainty, coastal/grid behavior, and whether averaging changes the intended signal. Compare overlapping observations where possible. | A documented sample-validation report with known limitations and reproducible source-to-profile examples. |
+| G4 — Recommend and decide | Not reached | Recommend a source per variable/layer, temporal cadence, and whether observations alone are sufficient. If not, assess a separately labeled model/reanalysis alternative. | Written GO/NO-GO/ADAPT decision and approved implementation scope. No integration work begins without GO. |
+
+### Investigation rules
+
+- **G0:** Set thresholds before looking at coverage results. Surface SST and
+  subsurface casts need separate criteria.
+- **G1:** Evaluate each source for the role it can actually fill. OISST can
+  answer a surface-temperature question even if Argo/WOD is too sparse for a
+  continuous section.
+- **G2:** Use small, local subsets first. Stop if source values, QC, units, or
+  coordinates cannot be interpreted reliably; document the issue and choose
+  another source or narrower scope.
+- **G3:** Keep the investigation read-only with respect to the current CSV/GPX.
+  Do not replace source files or build production ingestion during discovery.
+- **G4:** Keep observations, gridded analyses, and model/reanalysis results
+  distinct. Do not approve a continuous-looking profile unless the data and
+  methods support it.
+
+### Investigation decision log
+
+| Gate | Decision | Evidence / follow-up |
+| --- | --- | --- |
+| G0 | Pending | Confirm investigation question, bounds, and coverage thresholds. |
+| G1 | In progress | Official NOAA OISST, WOD, and Argo product pages reviewed; regional coverage not yet checked. |
+| G2–G4 | Not reached | Begin only after the preceding gate receives GO or an approved ADAPT. |
+
+## After the investigation
+
+Only after G4 approves a source and scope:
+
+1. Build a small, reproducible data pilot and normalized schema.
+2. Integrate approved surface SST at the surface and/or measured subsurface
+   profiles at their actual depths. Keep raw data and provenance.
+3. Extend the existing elevation-chart overlay. Add isotherms only for a valid
+   gridded distance/depth field; keep missing observations blank by default.
+4. Validate source values, QC handling, time navigation, axes, performance, and
+   documentation before releasing a new version.
 
 ## Shared data shape to target
 
@@ -69,15 +114,6 @@ which periods are actually available, report valid observation/cast counts,
 and keep unobserved values blank unless a clearly identified interpolation
 layer is enabled. Cache data locally for the preview rather than making every
 browser session download large source files.
-
-## Decisions to make before implementation
-
-1. Is the first deliverable a recent surface-SST profile (OISST), a full
-   temperature/salinity water-column profile (Argo/WOD), or both in stages?
-2. Is monthly time selection sufficient for v1, with daily OISST as a later
-   option?
-3. Should v1 remain observation-only, or may it include a separately labeled
-   gridded/reanalysis layer where casts are sparse?
 
 ## References
 
