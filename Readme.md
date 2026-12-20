@@ -71,11 +71,16 @@ python -m uvicorn leaflet_salinity.webapp:app --app-dir src --reload
 ```
 
 Open <http://127.0.0.1:8000/> to view
-`leaflet-elevation_hoverable-tracks_v4.html`. Version 4 combines the water
-property bands and a highlighted GEBCO-derived seafloor profile in one
-distance/depth graph. Use the year/month filters and salinity/temperature
-toggle; temperature uses a dark-to-light blue gradient, while salinity uses
-blue-to-red. Version 3 remains available at
+`leaflet-elevation_hoverable-tracks_v5.html`. Version 5 extends the primary
+Leaflet Elevation chart with translucent water-property bands, using its
+distance and elevation axes and clipping the bands at the displayed GPX
+profile. The project-owned extension lives in
+`static/leaflet-elevation-water-overlay.js`; the versioned page keeps the
+Leaflet Elevation package unmodified. The extension targets the pinned
+Leaflet Elevation 3.0.2 chart structure. Use the year/month filters and
+salinity/temperature toggle; temperature uses a dark-to-light blue gradient,
+while salinity uses blue-to-red. Version 4 remains available at
+`/leaflet-elevation_hoverable-tracks_v4.html`, version 3 at
 `/leaflet-elevation_hoverable-tracks_v3.html`, version 2 at
 `/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at
 `/leaflet-elevation_hoverable-tracks_v1.html`, and the original page at

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Leaflet Salinity - Elevation Chart Water Overlay</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/dist/leaflet-elevation.min.css">
+	<link rel="stylesheet" href="/vendor/leaflet-elevation/libs/leaflet-distance-marker.css">
+	<style>
+		html,
+		body,
+		#map {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+
+		#map {
+			position: absolute;
+			inset: 0;
+		}
+
+		#controls {
+			position: absolute;
+			top: 0.75rem;
+			left: 3.5rem;
+			z-index: 1000;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: end;
+			gap: 0.6rem;
+			max-width: min(58rem, calc(100vw - 5rem));
+			padding: 0.65rem;
+			border-radius: 0.35rem;
+			background: rgba(255, 255, 255, 0.96);
+			box-shadow: 0 1px 5px #0005;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+
+		#controls label {
+			display: grid;
+			gap: 0.2rem;
+			font-size: 0.75rem;
+			font-weight: 700;
+		}
+
+		#controls select {
+			min-width: 6rem;
+			padding: 0.3rem;
+		}
+
+		#section-summary,
+		#section-status,
+		#measurement-legend,
+		#controls-help {
+			flex-basis: 100%;
+			margin: 0;
+			font-size: 0.75rem;
+		}
+
+		#section-status {
+			min-height: 1rem;
+		}
+
+		#elevation-div {
+			position: absolute;
+			right: 1rem;
+			bottom: 1rem;
+			left: 1rem;
+			z-index: 1000;
+			pointer-events: none;
+		}
+
+		.chart-placeholder {
+			min-height: 20px;
+			text-align: center;
+			font-family: Arial, Helvetica, sans-serif;
+			font-style: italic;
+			opacity: 0.75;
+		}
+
+		.water-property-overlay {
+			pointer-events: none;
+		}
+
+		.leaflet-tooltip {
+			font-weight: 700;
+		}
+
+		@media (max-width: 760px) {
+			#controls {
+				left: 0.6rem;
+				max-width: calc(100vw - 2rem);
+			}
+
+			#elevation-div {
+				right: 0.5rem;
+				bottom: 0.5rem;
+				left: 0.5rem;
+			}
+		}
+	</style>
+	<script src="/vendor/leaflet/leaflet.js"></script>
+	<script src="/vendor/leaflet-i18n/Leaflet.i18n.js"></script>
+	<script src="/vendor/togeojson/togeojson.umd.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-distance-marker.js"></script>
+	<script src="/vendor/leaflet-elevation/dist/leaflet-elevation.min.js"></script>
+	<script src="/vendor/leaflet-elevation/libs/leaflet-gpxgroup.js"></script>
+	<script src="/static/leaflet-elevation-water-overlay.js"></script>
+</head>
+
+<body>
+	<div id="map" class="leaflet-map"></div>
+	<div id="elevation-div" class="leaflet-control elevation">
+		<p class="chart-placeholder">Loading the primary elevation chart and water observations…</p>
+	</div>
+	<div id="controls" aria-label="Water property section filters">
+		<label for="track-select">Track
+			<select id="track-select">
+				<option value="40">40° N</option>
+				<option value="41">41° N</option>
+				<option value="42">42° N</option>
+				<option value="43">43° N</option>
+				<option value="44">44° N</option>
+				<option value="45">45° N</option>
+				<option value="46">46° N</option>
+				<option value="47">47° N</option>
+			</select>
+		</label>
+		<label for="year-select">Year
+			<select id="year-select" disabled>
+				<option>Loading…</option>
+			</select>
+		</label>
+		<label for="month-select">Month
+			<select id="month-select" disabled>
+				<option value="">All months</option>
+			</select>
+		</label>
+		<label for="metric-select">Color by
+			<select id="metric-select">
+				<option value="salinity">Salinity</option>
+				<option value="temperature">Water temperature</option>
+			</select>
+		</label>
+		<p id="section-summary" aria-live="polite">Loading observations…</p>
+		<p id="section-status" role="status"></p>
+		<p id="measurement-legend"></p>
+		<p id="controls-help">Water bands use the primary elevation chart axes and are clipped at its GPX profile. Blank cells are not interpolated.</p>
+	</div>
+	<script src="/static/salinity-preview-v5.js"></script>
+</body>
+
+</html>

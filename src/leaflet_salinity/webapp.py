@@ -8,7 +8,8 @@ from leaflet_salinity.salinity import NoSectionObservations, get_salinity_sectio
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v4.html"
+PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v5.html"
+VERSION_4_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v4.html"
 PREVIOUS_PREVIEW_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v3.html"
 VERSION_2_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v2.html"
 VERSION_1_HTML = PROJECT_ROOT / "leaflet-elevation_hoverable-tracks_v1.html"
@@ -42,6 +43,11 @@ def index() -> FileResponse:
 
 @app.get("/leaflet-elevation_hoverable-tracks_v4.html", include_in_schema=False)
 def preview_v4() -> FileResponse:
+    return _html_response(VERSION_4_HTML)
+
+
+@app.get("/leaflet-elevation_hoverable-tracks_v5.html", include_in_schema=False)
+def preview_v5() -> FileResponse:
     return _html_response(PREVIEW_HTML)
 
 
@@ -102,3 +108,9 @@ for package_name, asset_path in VENDOR_DIRECTORIES.items():
             StaticFiles(directory=asset_path),
             name=f"vendor-{package_name}",
         )
+
+app.mount(
+    "/static",
+    StaticFiles(directory=PROJECT_ROOT / "static"),
+    name="static",
+)
