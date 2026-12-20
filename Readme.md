@@ -71,13 +71,14 @@ python -m uvicorn leaflet_salinity.webapp:app --app-dir src --reload
 ```
 
 Open <http://127.0.0.1:8000/> to view
-`leaflet-elevation_hoverable-tracks_v2.html`. Version 2 adds a track-linked
-water-property section with year/month filters, discrete depth bands, and a
-toggle between salinity and temperature. Temperature uses a dark-to-light blue
-gradient; salinity uses a blue-to-red gradient. The original page remains
-available at `/leaflet-elevation_hoverable-tracks.html`, and
-version 1 remains available at `/leaflet-elevation_hoverable-tracks_v1.html`.
-`/healthz` checks that the server is running.
+`leaflet-elevation_hoverable-tracks_v3.html`. Version 3 combines the water
+property bands and GEBCO-derived seafloor profile in one distance/depth graph.
+Use the year/month filters and salinity/temperature toggle; temperature uses a
+dark-to-light blue gradient, while salinity uses blue-to-red. Version 2 remains
+available at `/leaflet-elevation_hoverable-tracks_v2.html`, version 1 at
+`/leaflet-elevation_hoverable-tracks_v1.html`, and the original page at
+`/leaflet-elevation_hoverable-tracks.html`. `/healthz` checks that the server
+is running.
 
 The versioned HTML loads pinned browser libraries from `node_modules`, served
 locally by Uvicorn. OpenStreetMap is the default basemap; external map tiles
